@@ -1621,7 +1621,7 @@ function applyMobile(){try{applySpace()}catch(_){}const m=isMob();document.body.
 function mGo(tab){MTAB=tab;try{localStorage.setItem('icons-gp-mtab',tab)}catch(_){}
   if((tab==='crear'||tab==='ficha')&&PLAY_MODE)setMode(false);
   if(tab==='jugar'){if(!PLAY_MODE)setMode(true);TABLE.view=C.id;tblSave();renderPlayRoot()}
-  if(tab==='mesa'){if(!PLAY_MODE)setMode(true);TABLE.view='grid';tblSave();renderPlayRoot()}
+  if(tab==='mesa'){if(!PLAY_MODE)setMode(true,true);TABLE.view='grid';tblSave();renderPlayRoot()}
   MTAB=tab;applyMobile();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('#mnav [data-mt]');if(b){mGo(b.dataset.mt);return}
   if(e.target.id==='btnUi'){UI_PREF=isMob()?'desktop':'mobile';try{localStorage.setItem('icons-gp-ui',UI_PREF)}catch(_){}applyMobile();if(PLAY_MODE)renderPlayRoot();toast(isMob()?'Vista para celular':'Vista de escritorio')}});
@@ -1925,10 +1925,10 @@ function cutClose(){cutStop();$('cutModal').classList.remove('open');CUT.buf=nul
     if(k===' '){e.preventDefault();$('cutPlayAll').click()}else if(k==='Enter'){e.preventDefault();cutPlay(CUT.a,CUT.b)}else if(k==='a'||k==='A')$('cutMarkA').click();else if(k==='b'||k==='B')$('cutMarkB').click();
     else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const d=(k==='ArrowLeft'?-1:1)*(e.altKey?.01:.05);e.shiftKey?cutSet(CUT.a,CUT.b+d):cutSet(CUT.a+d,CUT.b)}
     else if(k==='Escape')cutClose();else if(k==='+'||k==='=')cutZoom(.5);else if(k==='-')cutZoom(2)},true)})();
-function setMode(play){
+function setMode(play,keep){
   PLAY_MODE=play;document.body.classList.toggle('play',play);$('btnMode').classList.toggle('on',play);
   $('btnMode').textContent=play?'✏️ Editar ficha':'🎭 Modo jugar';
-  if(play){ensurePlay();if(!TABLE.ids.includes(C.id)){TABLE.ids.push(C.id);TABLE.cache[C.id]=C;TABLE.view=C.id;tblSave()}renderPlayRoot()}else{document.body.classList.remove('gridview');renderAll()}
+  if(play){ensurePlay();if(!keep&&!TABLE.ids.includes(C.id)){TABLE.ids.push(C.id);TABLE.cache[C.id]=C;TABLE.view=C.id;tblSave()}renderPlayRoot()}else{document.body.classList.remove('gridview');renderAll()}
   try{store()&&store().setItem('icons-gp-mode',play?'play':'edit')}catch(_){}
   if(isMob()){if(play&&!['jugar','mesa','heroes'].includes(MTAB))MTAB=TABLE.view==='grid'?'mesa':'jugar';if(!play&&!['crear','ficha','heroes'].includes(MTAB))MTAB='ficha';applyMobile()}
 }
@@ -3829,7 +3829,7 @@ try{$('rfield').value=RV.field;$('rsort').value=RV.sort;$('rq').placeholder=$('r
 renderRefList();renderRoster();
 if(loadCurrent())renderAll();else generate();
 tblRestore();
-try{if(store()&&store().getItem('icons-gp-mode')==='play')setMode(true)}catch(_){}
+try{if(store()&&store().getItem('icons-gp-mode')==='play')setMode(true,true)}catch(_){}
 fsInit().then(()=>{try{tblRestore()}catch(_){}});
 </script>
 </body>
