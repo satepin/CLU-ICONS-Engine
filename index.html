@@ -400,6 +400,10 @@ body.mobile #tableView .tabs{margin-bottom:6px}
 .sbbtn .sbbar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .1s linear}
 .sbkey{font-style:normal;font-size:10px;font-weight:700;border:1px solid var(--ink);border-radius:3px;padding:0 3px;margin-right:4px;background:#fff}
 body.mobile .sbgrid{grid-template-columns:repeat(2,1fr)}
+.sbtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;align-items:center}
+.sbtab{font-weight:700}.sbtab.on{background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.sbfavs .sbbtn{cursor:grab}
+body.mobile .sbtabs{flex-wrap:nowrap;overflow-x:auto}
 /* ---------- vista para celular ---------- */
 .mnav{display:none}
 body.mobile{padding-bottom:70px}
@@ -1741,6 +1745,12 @@ const SB={dir:null,ok:false,needPerm:false,items:[],mem:false,playing:new Map(),
   prefs:{vol:.8,loop:{},fav:{},closed:{},open:null,q:''}};
 try{SB.prefs=Object.assign(SB.prefs,JSON.parse(localStorage.getItem('icons-gp-sb')||'{}'))}catch(_){}
 const sbSave=()=>{try{localStorage.setItem('icons-gp-sb',JSON.stringify(SB.prefs))}catch(_){}};
+// barras de favoritos: varias listas con nombre; ★ agrega/quita de la barra activa
+if(!Array.isArray(SB.prefs.bars)||!SB.prefs.bars.length){SB.prefs.bars=[{n:'Favoritos',k:Object.keys(SB.prefs.fav||{})}];SB.prefs.bar=0}
+const sbBar=()=>{const P=SB.prefs;if(!(P.bar>=0&&P.bar<P.bars.length))P.bar=0;return P.bars[P.bar]};
+const sbInBar=k=>sbBar().k.includes(k);
+const sbBarItems=()=>sbBar().k.map(sbItem).filter(Boolean);
+function sbBarGo(i){if(i<0||i>=SB.prefs.bars.length)return;SB.prefs.bar=i;sbSave();renderSB();toast('Barra: '+SB.prefs.bars[i].n)}
 const sbNice=n=>n.replace(AUDIO_RE,'').replace(/[_]+/g,' ').replace(/^\d+[\s.\-_]+/,'').trim()||n;
 async function sbInit(){if(!fsSupported()){renderSB();return}
   try{const h=await IDB.get('sounddir');if(h){SB.dir=h;const st=await h.queryPermission({mode:'read'});if(st==='granted'){SB.ok=true;await sbScan()}else SB.needPerm=true}}catch(_){}
@@ -1775,10 +1785,10 @@ function sbUpdate(){document.querySelectorAll('#soundboard .sbbtn').forEach(b=>{
   const sm=document.querySelector('#soundboard .sbsum .sbnow');if(sm)sm.textContent=n?`· ▶ ${[...SB.playing.keys()].map(k=>(sbItem(k)||{}).name).filter(Boolean).slice(0,2).join(', ')}${SB.playing.size>2?'…':''}`:''}
 function renderSB(){const el=$('soundboard');if(!el)return;const P=SB.prefs;const open=P.open==null?!isMob():P.open;
   const q=(P.q||'').toLowerCase();const list=SB.items.filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));
-  const favs=list.filter(x=>P.fav[x.key]);const groups={};list.forEach(x=>{(groups[x.group]=groups[x.group]||[]).push(x)});
-  let hot=0;const btn=(x,isFav)=>{const k=isFav&&hot<9?++hot:0;return `<div class="sbbtn ${SB.playing.has(x.key)?'on':''} ${P.loop[x.key]?'loop':''}" data-sb="${esc(x.key)}" title="${esc(x.key)}">
+  const favs=sbBarItems().filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));const groups={};list.forEach(x=>{(groups[x.group]=groups[x.group]||[]).push(x)});
+  let hot=0;const btn=(x,isFav)=>{const k=isFav&&hot<9?++hot:0;return `<div class="sbbtn ${SB.playing.has(x.key)?'on':''} ${P.loop[x.key]?'loop':''}" data-sb="${esc(x.key)}" title="${esc(x.key)}" ${isFav?`draggable="true" data-sbdrag="${esc(x.key)}"`:''}>
       <button class="sbplay" data-sbplay="${esc(x.key)}">${k?`<i class="sbkey">${k}</i>`:''}${P.loop[x.key]?'🔁 ':''}${esc(x.name)}</button>
-      <span class="sbtools"><button class="mini" data-sbloop="${esc(x.key)}" title="${P.loop[x.key]?'Repite (música/ambiente): tocá de nuevo para parar':'Una vez (efecto)'}">${P.loop[x.key]?'🔁':'1×'}</button><button class="mini" data-sbfav="${esc(x.key)}" title="Favorito">${P.fav[x.key]?'★':'☆'}</button><button class="mini" data-sbcut="${esc(x.key)}" title="Recortar una parte de este audio">✂</button></span><span class="sbbar"></span></div>`};
+      <span class="sbtools"><button class="mini" data-sbloop="${esc(x.key)}" title="${P.loop[x.key]?'Repite (música/ambiente): tocá de nuevo para parar':'Una vez (efecto)'}">${P.loop[x.key]?'🔁':'1×'}</button><button class="mini" data-sbfav="${esc(x.key)}" title="${sbInBar(x.key)?'Quitar de':'Agregar a'} la barra «${esc(sbBar().n)}»">${sbInBar(x.key)?'★':'☆'}</button><button class="mini" data-sbcut="${esc(x.key)}" title="Recortar una parte de este audio">✂</button></span><span class="sbbar"></span></div>`};
   let body='';
   if(!SB.ok&&!SB.needPerm){body=fsSupported()?`<div class="row"><button class="mini big2" data-sbact="pick">📁 Elegir carpeta de sonidos</button><span class="hint">mp3, ogg, wav, m4a, flac… Las subcarpetas (música, efectos, ambiente) se ven como grupos.</span></div>`
       :`<div class="row"><label class="btn mini">📁 Elegir audios<input type="file" id="sbFiles" accept="audio/*" multiple webkitdirectory hidden></label><label class="btn mini">🎵 Archivos sueltos<input type="file" id="sbFiles2" accept="audio/*" multiple hidden></label><span class="hint">En este navegador quedan cargados hasta que cierres la página.</span></div>`}
@@ -1789,7 +1799,9 @@ function renderSB(){const el=$('soundboard');if(!el)return;const P=SB.prefs;cons
       <label class="btn mini" title="Abrir una canción y guardar frases cortas en la carpeta">✂ Recortar…<input type="file" id="sbCutFile" accept="audio/*" hidden></label>
       ${SB.mem?'':`<button class="mini" data-sbact="rescan" title="Volver a leer la carpeta">↻</button><button class="mini" data-sbact="pick" title="Elegir otra carpeta">📁 ${esc(SB.dir?SB.dir.name:'')}</button>`}</div>
     ${SB.scanning?'<p class="hint">Leyendo la carpeta…</p>':!SB.items.length?'<p class="hint">No encontré audios en esa carpeta.</p>':''}
-    ${favs.length?`<div class="sbgroup"><div class="sbgh">★ Favoritos <span class="hint">teclas 1–9</span></div><div class="sbgrid">${favs.map(x=>btn(x,true)).join('')}</div></div>`:''}
+    <div class="sbgroup sbbars"><div class="sbtabs">${P.bars.map((b,i)=>`<button class="mini sbtab ${i===P.bar?'on':''}" data-sbbar="${i}" title="${i<9?`Shift+${i+1} · `:''}doble clic para renombrar">${i<9?`<i class="sbkey">⇧${i+1}</i>`:''}${esc(b.n)} <span class="hint">${b.k.filter(sbItem).length}</span></button>`).join('')}
+      <button class="mini" data-sbact="barnew" title="Nueva barra de favoritos">+ barra</button>${P.bars.length>1?`<button class="mini" data-sbact="bardel" title="Borrar la barra «${esc(sbBar().n)}»">🗑</button>`:''}</div>
+      ${favs.length?`<div class="sbgrid sbfavs">${favs.map(x=>btn(x,true)).join('')}</div><div class="hint" style="margin-top:2px">teclas 1–9 · arrastrá para ordenar</div>`:`<p class="hint" style="margin:4px 0">Barra vacía: tocá ☆ en los sonidos de abajo para sumarlos a «${esc(sbBar().n)}».</p>`}</div>
     ${Object.entries(groups).map(([g,L])=>{const closed=!!P.closed[g]&&!q;return `<div class="sbgroup ${closed?'closed':''}"><button class="sbgh" data-sbgrp="${esc(g)}">${closed?'▸':'▾'} ${esc(g||'Sonidos')} <span class="hint">(${L.length})</span></button>${closed?'':`<div class="sbgrid">${L.map(x=>btn(x,false)).join('')}</div>`}</div>`}).join('')}`}
   el.innerHTML=`<details class="mtools sbbox" ${open?'open':''}><summary class="sbsum">🔊 Soundboard${SB.items.length?` <span class="hint">${SB.items.length}</span>`:''} <span class="sbnow"></span></summary>${body}</details>`;
   sbUpdate();if(SB.playing.size)sbTick()}
@@ -1797,18 +1809,31 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sbplay],[d
   if(t.dataset.sbplay!=null){sbPlay(t.dataset.sbplay);return}
   if(t.dataset.sbcut!=null){cutOpenKey(t.dataset.sbcut);return}
   if(t.dataset.sbloop!=null){const k=t.dataset.sbloop;P.loop[k]=!P.loop[k];if(!P.loop[k])delete P.loop[k];const s=SB.playing.get(k);if(s)s.forEach(a=>a.loop=!!P.loop[k]);sbSave();renderSB();return}
-  if(t.dataset.sbfav!=null){const k=t.dataset.sbfav;if(P.fav[k])delete P.fav[k];else P.fav[k]=1;sbSave();renderSB();return}
+  if(t.dataset.sbfav!=null){const k=t.dataset.sbfav,b=sbBar();const i=b.k.indexOf(k);if(i>=0)b.k.splice(i,1);else b.k.push(k);sbSave();renderSB();return}
+  if(t.dataset.sbbar!=null){sbBarGo(+t.dataset.sbbar);return}
   if(t.dataset.sbgrp!=null){const g=t.dataset.sbgrp;P.closed[g]=!P.closed[g];sbSave();renderSB();return}
-  const a=t.dataset.sbact;if(a==='pick')sbPick();else if(a==='reconnect')sbReconnect();else if(a==='rescan')sbScan();else if(a==='stopall')sbStopAll()});
+  const a=t.dataset.sbact;
+  if(a==='barnew'){const n=(prompt('Nombre de la nueva barra (ej.: Circo, Teatro, Combate):','Barra '+(P.bars.length+1))||'').trim();if(n){P.bars.push({n,k:[]});P.bar=P.bars.length-1;sbSave();renderSB()}return}
+  if(a==='bardel'){const b=sbBar();if(P.bars.length<2)return;if(b.k.length&&!confirm(`¿Borrar la barra «${b.n}»? Los audios no se borran.`))return;P.bars.splice(P.bar,1);P.bar=Math.max(0,P.bar-1);sbSave();renderSB();return}
+  if(a==='pick')sbPick();else if(a==='reconnect')sbReconnect();else if(a==='rescan')sbScan();else if(a==='stopall')sbStopAll()});
+document.addEventListener('dblclick',e=>{const t=e.target.closest('[data-sbbar]');if(!t||!t.closest('#soundboard'))return;const b=SB.prefs.bars[+t.dataset.sbbar];if(!b)return;
+  const n=(prompt('Nuevo nombre de la barra:',b.n)||'').trim();if(n){b.n=n;sbSave();renderSB()}});
+// ordenar los favoritos de la barra arrastrando
+document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('[data-sbdrag]');if(!t)return;SB._drag=t.dataset.sbdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','sb')}catch(_){}});
+document.addEventListener('dragover',e=>{if(!SB._drag)return;const t=e.target.closest&&e.target.closest('[data-sbdrag]');if(t){e.preventDefault();e.dataTransfer.dropEffect='move'}});
+document.addEventListener('drop',e=>{if(!SB._drag)return;const t=e.target.closest&&e.target.closest('[data-sbdrag]');const from=SB._drag;SB._drag=null;if(!t||t.dataset.sbdrag===from)return;e.preventDefault();
+  const k=sbBar().k;const i=k.indexOf(from);if(i<0)return;k.splice(i,1);const r=t.getBoundingClientRect();let j=k.indexOf(t.dataset.sbdrag);if(e.clientX>r.left+r.width/2)j++;k.splice(j,0,from);sbSave();renderSB()});
+document.addEventListener('dragend',()=>{SB._drag=null});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sbbox')){SB.prefs.open=e.target.open;sbSave()}},true);
 document.addEventListener('input',e=>{if(e.target.id==='sbVol'){SB.prefs.vol=+e.target.value;SB.playing.forEach(s=>s.forEach(a=>a.volume=SB.prefs.vol));sbSave();return}
   if(e.target.id==='sbQ'){SB.prefs.q=e.target.value;sbSave();clearTimeout(SB._qt);SB._qt=setTimeout(()=>{const pos=e.target.selectionStart;renderSB();const q=$('sbQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}},180)}});
 document.addEventListener('change',e=>{if(e.target.id==='sbFiles'||e.target.id==='sbFiles2'){if(e.target.files&&e.target.files.length)sbFromFiles(e.target.files)}
   if(e.target.id==='sbCutFile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0];cutOpen(f,sbNice(f.name));e.target.value=''}});
-// teclas 1–9: los primeros favoritos (sólo en la mesa y fuera de un campo de texto o ventana)
-document.addEventListener('keydown',e=>{if(!PLAY_MODE||TABLE.view!=='grid'||e.ctrlKey||e.metaKey||e.altKey)return;if(!/^[1-9]$/.test(e.key))return;
+// teclas 1–9: los sonidos de la barra activa; Shift+1–9: cambiar de barra (sólo en la mesa y fuera de un campo de texto o ventana)
+document.addEventListener('keydown',e=>{if(!PLAY_MODE||TABLE.view!=='grid'||e.ctrlKey||e.metaKey||e.altKey)return;const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||'');const dg=m?m[1]:(/^[1-9]$/.test(e.key)?e.key:null);if(!dg)return;
   if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(document.querySelector('.modal.open,#wizModal.open,#dmModal.open'))return;
-  const favs=SB.items.filter(x=>SB.prefs.fav[x.key]&&(!SB.prefs.q||x.name.toLowerCase().includes(SB.prefs.q.toLowerCase())||x.group.toLowerCase().includes(SB.prefs.q.toLowerCase())));const it=favs[+e.key-1];if(it){e.preventDefault();sbPlay(it.key)}});
+  if(e.shiftKey){if(SB.prefs.bars[+dg-1]){e.preventDefault();sbBarGo(+dg-1)}return}
+  const q=(SB.prefs.q||'').toLowerCase();const favs=sbBarItems().filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));const it=favs[+dg-1];if(it){e.preventDefault();sbPlay(it.key)}});
 
 // ---------------------------------------------------------------- recortador de audio (para armar el soundboard)
 const CUT={buf:null,name:'',a:0,b:0,v0:0,v1:0,src:null,t0:0,off:0,playing:false,raf:0,peaks:null,ctx:null,drag:null};

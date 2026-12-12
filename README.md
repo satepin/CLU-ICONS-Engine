@@ -114,7 +114,7 @@ La pestaña **🗂 Mesa** muestra todas las fichas abiertas como tarjetas. Se pu
 - **🔊 Soundboard:** reproduce audios (mp3, ogg, wav, m4a, flac…) de una carpeta de tu compu.
   - Las subcarpetas (por ejemplo `música/`, `efectos/`) se ven como grupos.
   - Cada sonido suena **1×**, como efecto (se puede superponer), o en **🔁 bucle**, para música y ambiente (tocalo de nuevo para pararlo).
-  - Marcá ★ los favoritos: los primeros 9 se disparan con las teclas **1–9**.
+  - **Barras de favoritos:** armá varias (por ejemplo Circo, Teatro, Combate) con **+ barra** y cambiá entre ellas con un clic o con **Shift+1–9**. El ★ suma o quita un sonido de la barra activa, y los primeros 9 de esa barra se disparan con las teclas **1–9**. Arrastrá para ordenarlos y hacé doble clic en una barra para renombrarla.
   - Tiene volumen general, buscador y **⏹ Parar todo**, que corta con un fundido.
   - **✂ Recortar:** abrí una canción (botón ✂ de un sonido o **✂ Recortar…**), escuchala y apretá **A** al empezar la frase y **B** al terminar. Afiná arrastrando sobre la onda y guardá: el recorte se graba como `.wav` en una subcarpeta de tus sonidos (por defecto `recortes/`).
   - La app recuerda la carpeta; el navegador vuelve a pedir permiso en cada sesión. En navegadores sin acceso a carpetas, como el celular, se eligen los audios a mano y quedan cargados hasta cerrar la página.
