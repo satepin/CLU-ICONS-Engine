@@ -1766,7 +1766,7 @@ async function sbScan(){if(!SB.dir)return;SB.scanning=true;renderSB();const out=
     if(h.kind==='directory'){if(depth<4)await walk(h,path?path+'/'+name:name,depth+1)}else if(AUDIO_RE.test(name))out.push({key:(path?path+'/':'')+name,name:sbNice(name),group:path||'',handle:h,parent:d,file:null,fname:name})}}
   try{await walk(SB.dir,'',0)}catch(e){toast('No pude leer la carpeta de sonidos: '+(e.message||e))}
   out.sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name,'es',{numeric:true}));
-  SB.items=out;SB.mem=false;SB.scanning=false;renderSB()}
+  SB.items=out;SB.mem=false;SB.scanning=false;SB_BUFS.clear();SB.urls.forEach(u=>URL.revokeObjectURL(u));SB.urls.clear();renderSB()}
 async function sbPick(){try{const h=await window.showDirectoryPicker({id:'icons-sonidos',mode:'read'});SB.dir=h;SB.ok=true;SB.needPerm=false;try{await IDB.set('sounddir',h)}catch(_){}
     sbStopAll(true);SB.urls.forEach(u=>URL.revokeObjectURL(u));SB.urls.clear();await sbScan();toast(`${SB.items.length} sonido${SB.items.length===1?'':'s'} en «${h.name}»`)}catch(e){if(e&&e.name!=='AbortError')toast('No se pudo abrir la carpeta')}}
 async function sbReconnect(){try{if(await SB.dir.requestPermission({mode:'read'})==='granted'){SB.ok=true;SB.needPerm=false;await sbScan()}}catch(_){toast('Sin permiso para la carpeta de sonidos')}}
@@ -1775,9 +1775,21 @@ function sbFromFiles(list){const out=[];[...list].forEach(f=>{if(!AUDIO_RE.test(
   out.sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name,'es',{numeric:true}));SB.items=out;SB.mem=true;SB.dir=null;SB.ok=true;renderSB();toast(`${out.length} sonido${out.length===1?'':'s'} cargados (hasta que cierres la página)`)}
 async function sbUrl(it){if(SB.urls.has(it.key))return SB.urls.get(it.key);const f=it.file||await it.handle.getFile();const u=URL.createObjectURL(f);SB.urls.set(it.key,u);return u}
 const sbItem=k=>SB.items.find(x=>x.key===k);
+// los sonidos en bucle van por Web Audio: el bucle es exacto, sin el hueco que deja <audio loop>
+const SB_BUFS=new Map();
+async function sbBuf(it){if(SB_BUFS.has(it.key))return SB_BUFS.get(it.key);const f=it.file||await it.handle.getFile();const b=await cutCtx().decodeAudioData(await f.arrayBuffer());SB_BUFS.set(it.key,b);return b}
+function sbLoopPlayer(buf){const ctx=cutCtx(),g=ctx.createGain(),src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g).connect(ctx.destination);
+  const P={paused:true,_end:[],_vol:1,
+    get volume(){return P._vol},set volume(v){P._vol=v;g.gain.setValueAtTime(v,ctx.currentTime)},
+    get loop(){return src.loop},set loop(v){src.loop=!!v},get duration(){return buf.duration},
+    get currentTime(){return P.paused?0:((ctx.currentTime-P._t0)%buf.duration)},set currentTime(_){},
+    addEventListener(ev,fn){if(ev==='ended')P._end.push(fn)},
+    async play(){if(ctx.state==='suspended')await ctx.resume();P._t0=ctx.currentTime;src.start();P.paused=false},
+    pause(){if(P.paused)return;P.paused=true;try{src.stop()}catch(_){}}};
+  src.onended=()=>{const was=!P.paused;P.paused=true;if(was)P._end.forEach(f=>f())};return P}
 async function sbPlay(key){const it=sbItem(key);if(!it)return;const loop=!!SB.prefs.loop[key];const set=SB.playing.get(key)||new Set();
   if(loop&&set.size){sbStop(key);return}
-  try{const a=new Audio(await sbUrl(it));a.loop=loop;a.volume=SB.prefs.vol;a._key=key;
+  try{const a=loop?sbLoopPlayer(await sbBuf(it)):new Audio(await sbUrl(it));a.loop=loop;a.volume=SB.prefs.vol;a._key=key;
     a.addEventListener('ended',()=>{set.delete(a);if(!set.size)SB.playing.delete(key);sbUpdate()});
     set.add(a);SB.playing.set(key,set);await a.play();sbUpdate();sbTick()}catch(e){set.forEach(x=>{if(x.paused)set.delete(x)});if(!set.size)SB.playing.delete(key);sbUpdate();toast('No se pudo reproducir «'+it.name+'»'+(SB.needPerm?': volvé a dar permiso a la carpeta':''))}}
 function sbFade(a,ms=350){const v0=a.volume,t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(step);else{a.pause();a.currentTime=0}};step()}
