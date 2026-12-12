@@ -116,6 +116,7 @@ La pestaña **🗂 Mesa** muestra todas las fichas abiertas como tarjetas. Se pu
   - Cada sonido suena **1×**, como efecto (se puede superponer), o en **🔁 bucle**, para música y ambiente (tocalo de nuevo para pararlo).
   - Marcá ★ los favoritos: los primeros 9 se disparan con las teclas **1–9**.
   - Tiene volumen general, buscador y **⏹ Parar todo**, que corta con un fundido.
+  - **✂ Recortar:** abrí una canción (botón ✂ de un sonido o **✂ Recortar…**), escuchala y apretá **A** al empezar la frase y **B** al terminar. Afiná arrastrando sobre la onda y guardá: el recorte se graba como `.wav` en una subcarpeta de tus sonidos (por defecto `recortes/`).
   - La app recuerda la carpeta; el navegador vuelve a pedir permiso en cada sesión. En navegadores sin acceso a carpetas, como el celular, se eligen los audios a mano y quedan cargados hasta cerrar la página.
 - **⚔ Ataque automático:**
   - Elegí al atacante con el ⚔ de su tarjeta y seleccioná los blancos.
