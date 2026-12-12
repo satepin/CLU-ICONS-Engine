@@ -384,10 +384,11 @@ body.mobile #tableView .tabs{margin-bottom:6px}
 .sbvol{display:inline-flex;align-items:center;gap:4px;font-size:14px}.sbvol input{width:100px}
 .sbgroup{margin:4px 0 6px}
 .sbgh{display:block;background:none;border:none;box-shadow:none;padding:2px 0;font-weight:700;font-size:12px;text-transform:uppercase;color:var(--muted);cursor:pointer;min-height:0!important}
-.sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.sbgrid>*{min-width:0}
 .sbbtn{position:relative;display:flex;align-items:stretch;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
-.sbbtn .sbplay{flex:1;text-align:left;background:transparent;border:none;box-shadow:none;font-size:13px;padding:6px 8px;min-height:38px;cursor:pointer;line-height:1.15}
-.sbbtn .sbtools{display:flex;flex-direction:column;border-left:1px solid #ccc}
+.sbbtn .sbplay{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:none;box-shadow:none;font-size:13px;padding:6px 8px;min-height:38px;cursor:pointer;line-height:1.15}
+.sbbtn .sbtools{display:flex;flex-direction:column;flex:0 0 auto;border-left:1px solid #ccc}
 .sbbtn .sbtools{flex-direction:row;align-items:stretch}.sbbtn .sbtools .mini{border:none;box-shadow:none;border-radius:0;padding:0 5px;min-height:38px!important;font-size:11px;background:transparent}
 .cutbox{width:min(1100px,100%)!important}
 #cutWave{width:100%;height:150px;border:2px solid var(--ink);border-radius:4px;cursor:crosshair;touch-action:none;display:block;margin:8px 0 4px}
