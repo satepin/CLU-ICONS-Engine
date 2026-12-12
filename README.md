@@ -111,6 +111,12 @@ La pestaña **🗂 Mesa** muestra todas las fichas abiertas como tarjetas. Se pu
   - Tira Coordination o Super-Speed, el más alto; los vehículos tiran Speed.
   - Si hay fichas seleccionadas, sólo entran ellas. Para sumar a alguien después, usá ➕, el desplegable, o arrastrá su tarjeta a la lista.
   - La lista se reordena arrastrando. La tarjeta de quien le toca se resalta. Al terminar la ronda, la página avanza sola.
+- **🔊 Soundboard:** reproduce audios (mp3, ogg, wav, m4a, flac…) de una carpeta de tu compu.
+  - Las subcarpetas (por ejemplo `música/`, `efectos/`) se ven como grupos.
+  - Cada sonido suena **1×**, como efecto (se puede superponer), o en **🔁 bucle**, para música y ambiente (tocalo de nuevo para pararlo).
+  - Marcá ★ los favoritos: los primeros 9 se disparan con las teclas **1–9**.
+  - Tiene volumen general, buscador y **⏹ Parar todo**, que corta con un fundido.
+  - La app recuerda la carpeta; el navegador vuelve a pedir permiso en cada sesión. En navegadores sin acceso a carpetas, como el celular, se eligen los audios a mano y quedan cargados hasta cerrar la página.
 - **⚔ Ataque automático:**
   - Elegí al atacante con el ⚔ de su tarjeta y seleccioná los blancos.
   - La app tira la reacción de cada blanco (esquivar, bloquear…) y aplica la tabla de resultados: daño, derribo, aturdimiento, condiciones y anulación de poderes.

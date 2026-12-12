@@ -375,6 +375,25 @@ body.mobile #tableView .tabs{margin-bottom:6px}
 .ghpick{border:1px dashed var(--ink);border-radius:4px;padding:6px;margin-top:4px;max-height:260px;overflow:auto}.ghpick label{display:block}
 .mvrow{font-size:12px;display:flex;gap:4px;align-items:center;margin:2px 0 4px}.mvrow select{font-size:12px;max-width:200px}
 .synclog pre{white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto;background:#fff;border:1px solid #ccc;padding:4px}
+
+/* ---------- soundboard ---------- */
+.sbwrap{margin:0 0 8px}
+.sbbox{margin:0 0 6px}
+.sbsum .sbnow{font-weight:400;font-size:12px;color:var(--blue)}
+.sbctl{gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.sbvol{display:inline-flex;align-items:center;gap:4px;font-size:14px}.sbvol input{width:100px}
+.sbgroup{margin:4px 0 6px}
+.sbgh{display:block;background:none;border:none;box-shadow:none;padding:2px 0;font-weight:700;font-size:12px;text-transform:uppercase;color:var(--muted);cursor:pointer;min-height:0!important}
+.sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sbbtn{position:relative;display:flex;align-items:stretch;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.sbbtn .sbplay{flex:1;text-align:left;background:transparent;border:none;box-shadow:none;font-size:13px;padding:6px 8px;min-height:38px;cursor:pointer;line-height:1.15}
+.sbbtn .sbtools{display:flex;flex-direction:column;border-left:1px solid #ccc}
+.sbbtn .sbtools .mini{border:none;box-shadow:none;border-radius:0;padding:0 6px;min-height:19px!important;font-size:11px;background:transparent}
+.sbbtn.loop{background:#eef4ff}
+.sbbtn.on{background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.sbbtn .sbbar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .1s linear}
+.sbkey{font-style:normal;font-size:10px;font-weight:700;border:1px solid var(--ink);border-radius:3px;padding:0 3px;margin-right:4px;background:#fff}
+body.mobile .sbgrid{grid-template-columns:repeat(2,1fr)}
 /* ---------- vista para celular ---------- */
 .mnav{display:none}
 body.mobile{padding-bottom:70px}
@@ -636,6 +655,7 @@ body:not(.play) .play-only{display:none!important}
   <!-- MODO JUGAR -->
   <main id="playView" class="play-only">
     <div id="tabStrip" class="tabs"></div>
+    <div id="soundboard" class="sbwrap noprint"></div>
     <div id="tableView"></div>
     <div id="singleView">
     <section class="panel">
@@ -1683,6 +1703,78 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-sync
     else{S.log=a==='pull'?await apiPull():await apiPush(msg);toast(S.log.split('\n')[0]);S.pick=false;S.pickIds=null}
   }catch(err){S.log=String(err.message||err);toast('No se pudo: '+S.log)}
   S.busy=false;renderSync()});
+
+// ---------------------------------------------------------------- soundboard de la mesa: audios de una carpeta local
+const AUDIO_RE=/\.(mp3|ogg|oga|wav|m4a|aac|flac|webm|opus)$/i;
+const SB={dir:null,ok:false,needPerm:false,items:[],mem:false,playing:new Map(),urls:new Map(),scanning:false,
+  prefs:{vol:.8,loop:{},fav:{},closed:{},open:null,q:''}};
+try{SB.prefs=Object.assign(SB.prefs,JSON.parse(localStorage.getItem('icons-gp-sb')||'{}'))}catch(_){}
+const sbSave=()=>{try{localStorage.setItem('icons-gp-sb',JSON.stringify(SB.prefs))}catch(_){}};
+const sbNice=n=>n.replace(AUDIO_RE,'').replace(/[_]+/g,' ').replace(/^\d+[\s.\-_]+/,'').trim()||n;
+async function sbInit(){if(!fsSupported()){renderSB();return}
+  try{const h=await IDB.get('sounddir');if(h){SB.dir=h;const st=await h.queryPermission({mode:'read'});if(st==='granted'){SB.ok=true;await sbScan()}else SB.needPerm=true}}catch(_){}
+  renderSB()}
+async function sbScan(){if(!SB.dir)return;SB.scanning=true;renderSB();const out=[];
+  async function walk(d,path,depth){for await(const [name,h] of d.entries()){if(name.startsWith('.'))continue;
+    if(h.kind==='directory'){if(depth<4)await walk(h,path?path+'/'+name:name,depth+1)}else if(AUDIO_RE.test(name))out.push({key:(path?path+'/':'')+name,name:sbNice(name),group:path||'',handle:h})}}
+  try{await walk(SB.dir,'',0)}catch(e){toast('No pude leer la carpeta de sonidos: '+(e.message||e))}
+  out.sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name,'es',{numeric:true}));
+  SB.items=out;SB.mem=false;SB.scanning=false;renderSB()}
+async function sbPick(){try{const h=await window.showDirectoryPicker({id:'icons-sonidos',mode:'read'});SB.dir=h;SB.ok=true;SB.needPerm=false;try{await IDB.set('sounddir',h)}catch(_){}
+    sbStopAll(true);SB.urls.forEach(u=>URL.revokeObjectURL(u));SB.urls.clear();await sbScan();toast(`${SB.items.length} sonido${SB.items.length===1?'':'s'} en «${h.name}»`)}catch(e){if(e&&e.name!=='AbortError')toast('No se pudo abrir la carpeta')}}
+async function sbReconnect(){try{if(await SB.dir.requestPermission({mode:'read'})==='granted'){SB.ok=true;SB.needPerm=false;await sbScan()}}catch(_){toast('Sin permiso para la carpeta de sonidos')}}
+function sbFromFiles(list){const out=[];[...list].forEach(f=>{if(!AUDIO_RE.test(f.name)&&!(f.type||'').startsWith('audio/'))return;const rel=(f.webkitRelativePath||f.name).split('/');rel.shift&&rel.length>1&&rel.shift();
+  const group=rel.slice(0,-1).join('/');out.push({key:(group?group+'/':'')+f.name,name:sbNice(f.name),group,file:f})});
+  out.sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name,'es',{numeric:true}));SB.items=out;SB.mem=true;SB.dir=null;SB.ok=true;renderSB();toast(`${out.length} sonido${out.length===1?'':'s'} cargados (hasta que cierres la página)`)}
+async function sbUrl(it){if(SB.urls.has(it.key))return SB.urls.get(it.key);const f=it.file||await it.handle.getFile();const u=URL.createObjectURL(f);SB.urls.set(it.key,u);return u}
+const sbItem=k=>SB.items.find(x=>x.key===k);
+async function sbPlay(key){const it=sbItem(key);if(!it)return;const loop=!!SB.prefs.loop[key];const set=SB.playing.get(key)||new Set();
+  if(loop&&set.size){sbStop(key);return}
+  try{const a=new Audio(await sbUrl(it));a.loop=loop;a.volume=SB.prefs.vol;a._key=key;
+    a.addEventListener('ended',()=>{set.delete(a);if(!set.size)SB.playing.delete(key);sbUpdate()});
+    set.add(a);SB.playing.set(key,set);await a.play();sbUpdate();sbTick()}catch(e){set.forEach(x=>{if(x.paused)set.delete(x)});if(!set.size)SB.playing.delete(key);sbUpdate();toast('No se pudo reproducir «'+it.name+'»'+(SB.needPerm?': volvé a dar permiso a la carpeta':''))}}
+function sbFade(a,ms=350){const v0=a.volume,t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(step);else{a.pause();a.currentTime=0}};step()}
+function sbStop(key,now){const set=SB.playing.get(key);if(!set)return;set.forEach(a=>now?a.pause():sbFade(a));SB.playing.delete(key);sbUpdate()}
+function sbStopAll(now){[...SB.playing.keys()].forEach(k=>sbStop(k,now))}
+let SB_RAF=0;function sbTick(){if(SB_RAF)return;const f=()=>{SB_RAF=0;if(!SB.playing.size)return;
+  document.querySelectorAll('#soundboard .sbbtn.on').forEach(b=>{const s=SB.playing.get(b.dataset.sb);if(!s)return;const a=[...s].pop();const bar=b.querySelector('.sbbar');if(bar&&a&&a.duration)bar.style.width=(100*a.currentTime/a.duration)+'%'});
+  SB_RAF=requestAnimationFrame(f)};SB_RAF=requestAnimationFrame(f)}
+function sbUpdate(){document.querySelectorAll('#soundboard .sbbtn').forEach(b=>{const on=SB.playing.has(b.dataset.sb);b.classList.toggle('on',on);if(!on){const bar=b.querySelector('.sbbar');if(bar)bar.style.width='0'}});
+  const n=[...SB.playing.values()].reduce((s,x)=>s+x.size,0);const st=$('sbStopAll');if(st){st.disabled=!n;st.textContent=n?`⏹ Parar todo (${n})`:'⏹ Parar todo'}
+  const sm=document.querySelector('#soundboard .sbsum .sbnow');if(sm)sm.textContent=n?`· ▶ ${[...SB.playing.keys()].map(k=>(sbItem(k)||{}).name).filter(Boolean).slice(0,2).join(', ')}${SB.playing.size>2?'…':''}`:''}
+function renderSB(){const el=$('soundboard');if(!el)return;const P=SB.prefs;const open=P.open==null?!isMob():P.open;
+  const q=(P.q||'').toLowerCase();const list=SB.items.filter(x=>!q||x.name.toLowerCase().includes(q)||x.group.toLowerCase().includes(q));
+  const favs=list.filter(x=>P.fav[x.key]);const groups={};list.forEach(x=>{(groups[x.group]=groups[x.group]||[]).push(x)});
+  let hot=0;const btn=(x,isFav)=>{const k=isFav&&hot<9?++hot:0;return `<div class="sbbtn ${SB.playing.has(x.key)?'on':''} ${P.loop[x.key]?'loop':''}" data-sb="${esc(x.key)}" title="${esc(x.key)}">
+      <button class="sbplay" data-sbplay="${esc(x.key)}">${k?`<i class="sbkey">${k}</i>`:''}${P.loop[x.key]?'🔁 ':''}${esc(x.name)}</button>
+      <span class="sbtools"><button class="mini" data-sbloop="${esc(x.key)}" title="${P.loop[x.key]?'Repite (música/ambiente): tocá de nuevo para parar':'Una vez (efecto)'}">${P.loop[x.key]?'🔁':'1×'}</button><button class="mini" data-sbfav="${esc(x.key)}" title="Favorito">${P.fav[x.key]?'★':'☆'}</button></span><span class="sbbar"></span></div>`};
+  let body='';
+  if(!SB.ok&&!SB.needPerm){body=fsSupported()?`<div class="row"><button class="mini big2" data-sbact="pick">📁 Elegir carpeta de sonidos</button><span class="hint">mp3, ogg, wav, m4a, flac… Las subcarpetas (música, efectos, ambiente) se ven como grupos.</span></div>`
+      :`<div class="row"><label class="btn mini">📁 Elegir audios<input type="file" id="sbFiles" accept="audio/*" multiple webkitdirectory hidden></label><label class="btn mini">🎵 Archivos sueltos<input type="file" id="sbFiles2" accept="audio/*" multiple hidden></label><span class="hint">En este navegador quedan cargados hasta que cierres la página.</span></div>`}
+  else if(SB.needPerm){body=`<div class="row"><button class="mini big2" data-sbact="reconnect">🔓 Volver a abrir «${esc(SB.dir&&SB.dir.name||'sonidos')}»</button><button class="mini" data-sbact="pick">elegir otra</button><span class="hint">El navegador pide permiso de nuevo en cada sesión.</span></div>`}
+  else{body=`<div class="row sbctl"><input id="sbQ" placeholder="buscar sonido…" value="${esc(P.q||'')}" style="flex:1;min-width:110px">
+      <label class="sbvol" title="Volumen">🔈<input type="range" id="sbVol" min="0" max="1" step="0.05" value="${P.vol}"></label>
+      <button class="mini" id="sbStopAll" data-sbact="stopall" disabled>⏹ Parar todo</button>
+      ${SB.mem?'':`<button class="mini" data-sbact="rescan" title="Volver a leer la carpeta">↻</button><button class="mini" data-sbact="pick" title="Elegir otra carpeta">📁 ${esc(SB.dir?SB.dir.name:'')}</button>`}</div>
+    ${SB.scanning?'<p class="hint">Leyendo la carpeta…</p>':!SB.items.length?'<p class="hint">No encontré audios en esa carpeta.</p>':''}
+    ${favs.length?`<div class="sbgroup"><div class="sbgh">★ Favoritos <span class="hint">teclas 1–9</span></div><div class="sbgrid">${favs.map(x=>btn(x,true)).join('')}</div></div>`:''}
+    ${Object.entries(groups).map(([g,L])=>{const closed=!!P.closed[g]&&!q;return `<div class="sbgroup ${closed?'closed':''}"><button class="sbgh" data-sbgrp="${esc(g)}">${closed?'▸':'▾'} ${esc(g||'Sonidos')} <span class="hint">(${L.length})</span></button>${closed?'':`<div class="sbgrid">${L.map(x=>btn(x,false)).join('')}</div>`}</div>`}).join('')}`}
+  el.innerHTML=`<details class="mtools sbbox" ${open?'open':''}><summary class="sbsum">🔊 Soundboard${SB.items.length?` <span class="hint">${SB.items.length}</span>`:''} <span class="sbnow"></span></summary>${body}</details>`;
+  sbUpdate();if(SB.playing.size)sbTick()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sbplay],[data-sbloop],[data-sbfav],[data-sbgrp],[data-sbact]');if(!t||!t.closest('#soundboard'))return;const P=SB.prefs;
+  if(t.dataset.sbplay!=null){sbPlay(t.dataset.sbplay);return}
+  if(t.dataset.sbloop!=null){const k=t.dataset.sbloop;P.loop[k]=!P.loop[k];if(!P.loop[k])delete P.loop[k];const s=SB.playing.get(k);if(s)s.forEach(a=>a.loop=!!P.loop[k]);sbSave();renderSB();return}
+  if(t.dataset.sbfav!=null){const k=t.dataset.sbfav;if(P.fav[k])delete P.fav[k];else P.fav[k]=1;sbSave();renderSB();return}
+  if(t.dataset.sbgrp!=null){const g=t.dataset.sbgrp;P.closed[g]=!P.closed[g];sbSave();renderSB();return}
+  const a=t.dataset.sbact;if(a==='pick')sbPick();else if(a==='reconnect')sbReconnect();else if(a==='rescan')sbScan();else if(a==='stopall')sbStopAll()});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sbbox')){SB.prefs.open=e.target.open;sbSave()}},true);
+document.addEventListener('input',e=>{if(e.target.id==='sbVol'){SB.prefs.vol=+e.target.value;SB.playing.forEach(s=>s.forEach(a=>a.volume=SB.prefs.vol));sbSave();return}
+  if(e.target.id==='sbQ'){SB.prefs.q=e.target.value;sbSave();clearTimeout(SB._qt);SB._qt=setTimeout(()=>{const pos=e.target.selectionStart;renderSB();const q=$('sbQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}},180)}});
+document.addEventListener('change',e=>{if(e.target.id==='sbFiles'||e.target.id==='sbFiles2'){if(e.target.files&&e.target.files.length)sbFromFiles(e.target.files)}});
+// teclas 1–9: los primeros favoritos (sólo en la mesa y fuera de un campo de texto o ventana)
+document.addEventListener('keydown',e=>{if(!PLAY_MODE||TABLE.view!=='grid'||e.ctrlKey||e.metaKey||e.altKey)return;if(!/^[1-9]$/.test(e.key))return;
+  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(document.querySelector('.modal.open,#wizModal.open,#dmModal.open'))return;
+  const favs=SB.items.filter(x=>SB.prefs.fav[x.key]&&(!SB.prefs.q||x.name.toLowerCase().includes(SB.prefs.q.toLowerCase())||x.group.toLowerCase().includes(SB.prefs.q.toLowerCase())));const it=favs[+e.key-1];if(it){e.preventDefault();sbPlay(it.key)}});
 function setMode(play){
   PLAY_MODE=play;document.body.classList.toggle('play',play);$('btnMode').classList.toggle('on',play);
   $('btnMode').textContent=play?'✏️ Editar ficha':'🎭 Modo jugar';
@@ -2080,7 +2172,7 @@ function renderPlayRoot(){
   const grid=TABLE.view==='grid'||!TABLE.ids.length&&false;
   document.body.classList.toggle('gridview',TABLE.view==='grid');
   renderTabs();
-  $('tableView').style.display=TABLE.view==='grid'?'':'none';$('singleView').style.display=TABLE.view==='grid'?'none':'';
+  $('tableView').style.display=TABLE.view==='grid'?'':'none';{const sb=$('soundboard');if(sb){sb.style.display=TABLE.view==='grid'?'':'none';if(TABLE.view==='grid'&&!sb.firstChild)renderSB()}}$('singleView').style.display=TABLE.view==='grid'?'none':'';
   if(TABLE.view==='grid')renderTable();else{ensurePlay();renderPlay()}
   if(isMob()&&MTAB!=='heroes'){MTAB=TABLE.view==='grid'?'mesa':'jugar';applyMobile()}
 }
@@ -3580,6 +3672,7 @@ try{syncBalNote()}catch(_){}
 try{$('playDie').value=String(PLAY_DIE)}catch(_){}
 try{initFolds();applyMobile()}catch(_){}
 try{syncDetect()}catch(_){}
+try{sbInit()}catch(_){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{$('diceManual').checked=DICE_MODE==='manual';$('diceToggle').classList.toggle('on',DICE_MODE==='manual')}catch(_){}
 try{$('rfield').value=RV.field;$('rsort').value=RV.sort;$('rq').placeholder=$('rfield').selectedOptions[0].dataset.ph||'Buscar…'}catch(_){}
