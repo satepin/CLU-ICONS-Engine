@@ -1,0 +1,187 @@
+{
+  "id": "hmxm8gcww905",
+  "kind": "hero",
+  "links": [],
+  "name": "Spinner",
+  "identity": "Jesus",
+  "origin": "Unearthly",
+  "originNote": "Unearthly: Prowess 5 → 6 Unearthly: Willpower 3 → 4 Unearthly: Coordination 4 → 3",
+  "abilities": {
+    "Prowess": 6,
+    "Coordination": 5,
+    "Strength": 4,
+    "Intellect": 4,
+    "Awareness": 3,
+    "Willpower": 4
+  },
+  "powers": [
+    {
+      "base": "Super-Speed",
+      "type": "Movement",
+      "tableType": "Offensive",
+      "sub": "",
+      "level": 3,
+      "device": false,
+      "extras": [],
+      "limits": [],
+      "note": ""
+    },
+    {
+      "base": "Spinning",
+      "type": "Movement",
+      "tableType": "Alteration",
+      "sub": "",
+      "level": 4,
+      "device": false,
+      "extras": [
+        "Air Ram"
+      ],
+      "limits": [],
+      "note": ""
+    },
+    {
+      "base": "Dimension Control",
+      "type": "Alteration",
+      "tableType": "Movement",
+      "sub": "",
+      "level": 6,
+      "device": false,
+      "extras": [],
+      "limits": [],
+      "note": ""
+    }
+  ],
+  "specialties": [
+    {
+      "name": "Power (spinning)",
+      "level": 1
+    }
+  ],
+  "qualities": [
+    "",
+    "",
+    ""
+  ],
+  "desc": "",
+  "log": [
+    {
+      "step": "Origin (balanceado)",
+      "dice": "d6 [6]",
+      "result": "Unearthly"
+    },
+    {
+      "step": "Grupos",
+      "dice": "d100 [77·48] [39·99] [14·58] [57·81]",
+      "result": "+Awa/−Str  +Str/−Wil  +Pro/−Int  +Int/−Awa"
+    },
+    {
+      "step": "Abilities",
+      "dice": "descarta grupo 1",
+      "result": "Pro 5 Coo 4 Str 5 Int 4 Awa 3 Wil 3"
+    },
+    {
+      "step": "Tabla balanceada",
+      "dice": "d100 [47]",
+      "result": "poder Offensive"
+    },
+    {
+      "step": "Tabla Offensive",
+      "dice": "d6 [1] d6 [1]",
+      "result": "Affliction"
+    },
+    {
+      "step": "Nivel de Affliction",
+      "dice": "reglas balanceadas",
+      "result": "3 (los poderes empiezan en 3)"
+    },
+    {
+      "step": "Powers",
+      "dice": "1 punto(s)",
+      "result": "Affliction → 4"
+    },
+    {
+      "step": "Powers",
+      "dice": "2 punto(s)",
+      "result": "Affliction → 5"
+    },
+    {
+      "step": "Powers",
+      "dice": "3 punto(s)",
+      "result": "Affliction → 6"
+    },
+    {
+      "step": "Tabla balanceada",
+      "dice": "d100 [54]",
+      "result": "poder Offensive"
+    },
+    {
+      "step": "Tabla balanceada",
+      "dice": "mejora",
+      "result": "Affliction → 7"
+    },
+    {
+      "step": "Number of Specialties",
+      "dice": "2d6 [5+6] = 11",
+      "result": "4"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [3] d6 [5]",
+      "result": "Mental Resistance"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [6] d6 [4]",
+      "result": "Weapons"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [3] d6 [4]",
+      "result": "Mental Resistance → Expert +2"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [2] d6 [4]",
+      "result": "Leadership"
+    },
+    {
+      "step": "Power Type",
+      "dice": "2d6 [6+4] = 10",
+      "result": "Alteration"
+    },
+    {
+      "step": "Tabla Alteration",
+      "dice": "d6 [6] d6 [4]",
+      "result": "Shrinking"
+    },
+    {
+      "step": "Nivel de Shrinking",
+      "dice": "2d6 [4+1] = 5",
+      "result": "4 (Fair)"
+    },
+    {
+      "step": "Power Type",
+      "dice": "2d6 [5+3] = 8",
+      "result": "Movement"
+    },
+    {
+      "step": "Tabla Movement",
+      "dice": "d6 [6] d6 [1]",
+      "result": "Spinning"
+    },
+    {
+      "step": "Nivel de Spinning",
+      "dice": "2d6 [3+4] = 7",
+      "result": "5 (Good)"
+    }
+  ],
+  "rules": "balanced",
+  "gear": [],
+  "ach": {
+    "list": [],
+    "mejoras": [],
+    "stunts": [],
+    "world": []
+  },
+  "updated": 1797189997701
+}

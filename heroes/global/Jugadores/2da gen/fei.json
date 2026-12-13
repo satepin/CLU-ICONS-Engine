@@ -532,14 +532,50 @@
     "stunts": [],
     "world": []
   },
-  "updated": 1797187334788,
+  "updated": 1797189160756,
   "play": {
-    "stamina": 2,
+    "stamina": 7,
     "dp": 0,
     "tmp": 0,
     "page": 7,
     "conds": [],
     "log": [
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
+      {
+        "t": "04:12 p. m.",
+        "pg": 7,
+        "msg": "+1 Stamina",
+        "cls": ""
+      },
       {
         "t": "10:57 p. m.",
         "pg": 7,

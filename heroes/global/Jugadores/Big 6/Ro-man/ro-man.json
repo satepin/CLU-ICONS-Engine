@@ -188,7 +188,7 @@
     }
   ],
   "gear": [],
-  "updated": 1794371161707,
+  "updated": 1797189173879,
   "ach": {
     "list": [],
     "mejoras": [],
@@ -201,7 +201,19 @@
     "tmp": 0,
     "page": 1,
     "conds": [],
-    "log": [],
-    "notes": ""
+    "log": [
+      {
+        "t": "04:12 p. m.",
+        "pg": 1,
+        "msg": "Magic suelta la copia de Servant",
+        "cls": ""
+      }
+    ],
+    "notes": "",
+    "wiz": {
+      "0": {
+        "off": true
+      }
+    }
   }
 }

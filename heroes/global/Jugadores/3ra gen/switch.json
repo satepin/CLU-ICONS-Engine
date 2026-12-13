@@ -42,14 +42,19 @@
       "note": ""
     },
     {
-      "base": "Spatial Control",
-      "type": "Control",
+      "base": "Teleportation",
+      "type": "Movement",
       "tableType": "Control",
-      "sub": "",
+      "sub": "Swap - Masa Similar",
       "level": 3,
       "device": false,
       "extras": [],
-      "limits": [],
+      "limits": [
+        {
+          "n": "Only X",
+          "b": "det"
+        }
+      ],
       "note": "poder innato (Birthright)"
     }
   ],
@@ -174,5 +179,14 @@
     "stunts": [],
     "world": []
   },
-  "updated": 1797187360737
+  "updated": 1797189234127,
+  "play": {
+    "stamina": 10,
+    "dp": 2,
+    "tmp": 0,
+    "page": 1,
+    "conds": [],
+    "log": [],
+    "notes": ""
+  }
 }

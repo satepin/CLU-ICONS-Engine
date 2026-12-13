@@ -88,6 +88,15 @@
     "enhanced": 0,
     "count": 1
   },
-  "updated": 1794366856166,
-  "gear": []
+  "updated": 1797189184558,
+  "gear": [],
+  "play": {
+    "stamina": 1,
+    "dp": 0,
+    "tmp": 0,
+    "page": 1,
+    "conds": [],
+    "log": [],
+    "notes": ""
+  }
 }
