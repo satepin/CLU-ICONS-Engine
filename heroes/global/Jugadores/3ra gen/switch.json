@@ -1,0 +1,178 @@
+{
+  "id": "hmxm654hofnm",
+  "kind": "hero",
+  "links": [],
+  "name": "Switch",
+  "identity": "Pamela Merluza",
+  "origin": "Birthright",
+  "originNote": "Birthright: Spatial Control 3",
+  "abilities": {
+    "Prowess": 4,
+    "Coordination": 2,
+    "Strength": 5,
+    "Intellect": 5,
+    "Awareness": 3,
+    "Willpower": 5
+  },
+  "powers": [
+    {
+      "base": "Blast",
+      "type": "Offensive",
+      "tableType": "Offensive",
+      "sub": "",
+      "level": 5,
+      "device": false,
+      "extras": [
+        "Slow Recovery"
+      ],
+      "limits": [],
+      "note": ""
+    },
+    {
+      "base": "Astral Projection",
+      "type": "Mental",
+      "tableType": "Mental",
+      "sub": "",
+      "level": 4,
+      "device": false,
+      "extras": [
+        "Passengers"
+      ],
+      "limits": [],
+      "note": ""
+    },
+    {
+      "base": "Spatial Control",
+      "type": "Control",
+      "tableType": "Control",
+      "sub": "",
+      "level": 3,
+      "device": false,
+      "extras": [],
+      "limits": [],
+      "note": "poder innato (Birthright)"
+    }
+  ],
+  "specialties": [
+    {
+      "name": "Aerial Combat",
+      "level": 1
+    },
+    {
+      "name": "Technology",
+      "level": 1
+    }
+  ],
+  "qualities": [
+    "",
+    "",
+    ""
+  ],
+  "desc": "",
+  "log": [
+    {
+      "step": "Origin (balanceado)",
+      "dice": "d6 [3]",
+      "result": "Birthright"
+    },
+    {
+      "step": "Grupo 2",
+      "dice": "1-1",
+      "result": "sube y baja Prowess → se re-tira"
+    },
+    {
+      "step": "Grupos",
+      "dice": "d100 [47·66] [92·27] [50·24] [54·79]",
+      "result": "+Str/−Int  +Wil/−Coo  +Str/−Coo  +Int/−Awa"
+    },
+    {
+      "step": "Abilities",
+      "dice": "descarta grupo 1",
+      "result": "Pro 4 Coo 2 Str 5 Int 5 Awa 3 Wil 5"
+    },
+    {
+      "step": "Tabla balanceada",
+      "dice": "d100 [53]",
+      "result": "poder Offensive"
+    },
+    {
+      "step": "Tabla Offensive",
+      "dice": "d6 [2] d6 [5]",
+      "result": "Blast"
+    },
+    {
+      "step": "Nivel de Blast",
+      "dice": "reglas balanceadas",
+      "result": "3 (los poderes empiezan en 3)"
+    },
+    {
+      "step": "Powers",
+      "dice": "1 punto(s)",
+      "result": "Blast → 4"
+    },
+    {
+      "step": "Extra",
+      "dice": "Blast · 1 punto",
+      "result": "Slow Recovery"
+    },
+    {
+      "step": "Powers",
+      "dice": "2 punto(s)",
+      "result": "Blast → 5"
+    },
+    {
+      "step": "Tabla balanceada",
+      "dice": "d100 [9]",
+      "result": "poder Mental"
+    },
+    {
+      "step": "Tabla Mental",
+      "dice": "d6 [3] d6 [1]",
+      "result": "Astral Projection"
+    },
+    {
+      "step": "Nivel de Astral Projection",
+      "dice": "reglas balanceadas",
+      "result": "3 (los poderes empiezan en 3)"
+    },
+    {
+      "step": "Powers",
+      "dice": "1 punto(s)",
+      "result": "Astral Projection → 4"
+    },
+    {
+      "step": "Extra",
+      "dice": "Astral Projection · 1 punto",
+      "result": "Passengers"
+    },
+    {
+      "step": "Nivel de Spatial Control",
+      "dice": "reglas balanceadas",
+      "result": "3 (los poderes empiezan en 3)"
+    },
+    {
+      "step": "Number of Specialties",
+      "dice": "2d6 [5+1] = 6",
+      "result": "2"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [1] d6 [1]",
+      "result": "Aerial Combat"
+    },
+    {
+      "step": "Specialty",
+      "dice": "d6 [6] d6 [1]",
+      "result": "Technology"
+    }
+  ],
+  "rules": "balanced",
+  "gear": [],
+  "ach": {
+    "list": [],
+    "mejoras": [],
+    "stunts": [],
+    "world": []
+  },
+  "updated": 1797187360737
+}

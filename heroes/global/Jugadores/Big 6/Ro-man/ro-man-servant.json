@@ -135,7 +135,7 @@
     "enhanced": 0,
     "count": 1
   },
-  "updated": 1794254845828,
+  "updated": 1794371161628,
   "gear": [
     {
       "id": "g7zizwf",
@@ -169,5 +169,11 @@
     "conds": [],
     "log": [],
     "notes": ""
+  },
+  "ach": {
+    "list": [],
+    "mejoras": [],
+    "stunts": [],
+    "world": []
   }
 }

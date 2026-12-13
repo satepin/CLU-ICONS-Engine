@@ -188,11 +188,20 @@
     }
   ],
   "gear": [],
-  "updated": 1794369162475,
+  "updated": 1794371161707,
   "ach": {
     "list": [],
     "mejoras": [],
     "stunts": [],
     "world": []
+  },
+  "play": {
+    "stamina": 9,
+    "dp": 4,
+    "tmp": 0,
+    "page": 1,
+    "conds": [],
+    "log": [],
+    "notes": ""
   }
 }
